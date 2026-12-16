@@ -9,8 +9,8 @@
 | 时间 | 项目 | 做了什么 |
 |---|---|---|
 | 2026.08– | [agent-workflow](https://github.com/kanuba0814/agent-workflow) | 审计 Agent 交接：30 次实现里 27 次正常退出，但 19 份独立复查中有 18 份含 blocker / reject / 高风险结论。据此改了执行合同，并加了回归检查 |
-| 2026.09– | [pi-loadouts](https://github.com/kanuba0814/pi-loadouts) | Claude Code 的子代理 harness。子代理配置存成 git 分支；每次运行隔离凭据，只放白名单里的工具和模型；`--verify` 由 harness 自己跑，子代理说“通过”不算数。20 个测试 |
-| 2026.11– | [nqd](https://github.com/kanuba0814/nqd) | 一张 GPU 上的本地模型协商：要换模型先申请租约，冲突时返回谁在用、切换要丢多少 KV cache，以及可选做法，不悄悄切换。给 Claude Code 提供 MCP 工具。18 个测试跑在模拟机器上，真实 GPU 上的切换还没验证 |
+| 2026.09– | [pi-loadouts](https://github.com/kanuba0814/pi-loadouts) | Claude Code 的子代理 harness。子代理配置存成 git 分支；每次运行隔离凭据，只放白名单里的工具和模型；`--verify` 由 harness 自己跑，子代理说“通过”不算数；结果合同不完整也不算成功。23 个测试 |
+| 2026.11– | [nqd](https://github.com/kanuba0814/nqd) | 一张 GPU 上的本地模型协商：要换模型先申请租约，冲突时返回谁在用、切换要丢多少 KV cache，以及可选做法，不悄悄切换。给 Claude Code 提供 MCP 工具。21 个测试跑在模拟机器上，真实 GPU 上的切换还没验证 |
 
 #### 用这套方法做的工程
 
