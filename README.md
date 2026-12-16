@@ -1,30 +1,23 @@
-### 你好，我是 kanuba0814
+### kanuba0814
 
-2027 届本科生，方向是 **嵌入式软件 · Linux / 网络 · 机器人感知与控制**。
+2027 届本科，机械电子工程。方向是嵌入式、ROS 机器人和 SLAM。
 
-写代码这件事，现在越来越多地交给 AI Agent 去做，我自己主要负责：**把问题定义清楚、找到根因、做取舍、定验收标准，并对结果负责**。下面每个仓库都保留了这个过程，包括规则文件、实验分支、验收记录，以及失败记录。
+代码大多由 AI Agent 来写。我负责定义问题、找根因、定验收标准，并对结果负责。每个仓库都保留了这个过程：按日期排列的里程碑提交、验收记录，以及失败记录。CI 能跑的测试都接上了。
 
-## 我的做法
+#### 学习路线
 
-- **先找根因，再动代码。** 现象背后是什么机制？哪个假设可以被证伪？先把这些想清楚，再决定改什么。
-- **先有可靠的基线，再加复杂功能。** 确定性的方法能解决的问题，不交给模型；实验功能必须可以随时关掉。
-- **说清楚验证到了哪一步。** 实物验证、只过了仿真 / 板外自检、未完成，这三种状态分开写，失败的实验也会保留记录。
-- **给 Agent 写合同，而不是写叙述。** 目标、不可更改的决定、验收矩阵和停止条件都写明确；多个 Agent 并行时各自隔离，同一个硬件同一时刻只允许一个会话操作。
+| 时间 | 项目 | 学到 / 做到了什么 |
+|---|---|---|
+| 2026.02–05 | [cam-imu-sync](https://github.com/kanuba0814/cam-imu-sync) | 相机-IMU 时间同步。查出根因是两个驱动各自取 ROS 时间，于是统一到 steady clock。跨启动 timeshift 极差从 **972 ms 降到 2.48 ms** |
+| 2026.03–05 | [ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2) | ORB-SLAM3 回放频繁 reset。在封装层加门控迭代了 165 次都没用，后来回到源码，找到真正的约束：单目初始化要求视差 ≥ 1 px |
+| 2026.04–07 | [NanoSoul](https://github.com/kanuba0814/NanoSoul) | ESP32-P4 端侧感知与决策（团队作品，固件由我提交）。人脸检测 **8 fps**、表情 **30 fps**，语音全链路 120 s 压测无 reset。运动部分只过了纯逻辑自检 |
+| 2026.07– | [agent-workflow](https://github.com/kanuba0814/agent-workflow) | 审计 Agent 交接：30 次实现里 27 次正常退出，但 19 份独立复查中有 18 份给出 blocker。据此改了执行合同，并加了回归检查 |
+| 2026.08 | [puzzle-arm](https://github.com/kanuba0814/puzzle-arm) | 电赛 E 题，三人队。OpenCV + 五轴 IK 拼图，实机偏差 **1.0–3.6 mm / ≤1.4°**；CI 跑 206 个测试 |
+| 2026.08 | [raicom-2026-sim](https://github.com/kanuba0814/raicom-2026-sim) | 睿抗工业组，队伍获全国三等奖，15 个包由我完成。规则没确认的数值不写死，安全链路失效即停；230 个测试 |
+| 2026.08– | [soarm-car](https://github.com/kanuba0814/soarm-car) | 毕设：家庭服务机器人。FAST-LIO + ICP 定位、Nav2、房间搜索、语义记忆。**仿真**终点误差 0.14–0.17 m，实车尚未跑通；VLM 增益未证实 |
 
-## 项目
+另有 [homelab-infra](https://github.com/kanuba0814/homelab-infra)：家里的软路由、监控和备份配置。动手迁移前先做一次只读盘点，把风险分级后再动。
 
-| 项目 | 问题 | 我的判断与做法 | 结果 |
-|---|---|---|---|
-| [cam-imu-sync](https://github.com/kanuba0814/cam-imu-sync) | Kalibr 标定的相机-IMU 时间偏移，每次重启都会随机跳变，范围接近 1 秒 | 空间外参在各次启动间一致、只有时间不稳定，说明问题出在时间域，而不是标定本身。根因是两个驱动各自取 ROS 时间，于是统一用 steady clock 打时间戳并映射 | 跨启动极差 **972 ms → 2.48 ms**，标准差 0.74 ms |
-| [soarm-car](https://github.com/kanuba0814/soarm-car) | 家庭服务机器人在窄门处反复规划失败 | 逐条排除速度、膨胀半径等假设，定位到 map 系定位误差增长到约 0.38 m，再据此做定位算法选型；20 多个实验各用一个 worktree 并行推进，每个都保留验收或失败记录 | 仿真中四个目标点均到达，终点定位误差 0.14–0.17 m；VLM 裁剪实验未证实语义增益，如实记录 |
-| [puzzle-arm](https://github.com/kanuba0814/puzzle-arm) | 电赛 E 题：用五轴机械臂拼图，时间只有几天 | OpenCV + IK 的确定性流程作为主线，ACT 模仿学习只做末端几厘米的修正，并且可以一键关闭；机械臂同一时刻只允许一个会话控制，故障后加持久运动锁 | 实机拼装位置偏差 1.0–3.6 mm；`wrist_roll` 跨越 ±180° 时无法收敛、运动中 USB 掉线等问题都留在记录里 |
-| [NanoSoul](https://github.com/kanuba0814/NanoSoul) | ESP32-P4 陪伴机器人，要求主要功能运行在芯片上 | 感知 → 决策 → 表情全在本地完成，云端只负责对话；WakeNet 口令检测不稳定，就改用能量 VAD + STT 文本判断；团队只有一块开发板，所以逻辑尽量在板外自检 | 人脸检测约 8 fps、断网可运行、语音全链打通；运动部分只通过板外自检，尚未在整机上验证 |
-| [raicom-2026-sim](https://github.com/kanuba0814/raicom-2026-sim) | 睿抗 2026 工业组，赛前很多规则还没确定 | 未确认的数值集中放在一个配置文件里，有意留空，不写死；状态服务只读；速度闸门和健康看门狗都能在失效时安全停车 | 全国三等奖；230 个测试 |
-| [agent-workflow](https://github.com/kanuba0814/agent-workflow) | 实现 Agent 常常报告“测试通过”，但需求其实没做完 | 审计会话记录：30 次实现中 27 次正常退出，但独立 reviewer 的 19 份结论里有 18 份给出了 blocker。据此改了交接合同，并给提示词加上回归检查 | 执行合同、acceptance ledger、下游消费方验证 |
-| [homelab-infra](https://github.com/kanuba0814/homelab-infra) | 迁移家里的软路由和服务 | 先做一次严格只读的盘点，把风险按 blocker / high / medium 分级，再动手 | ImmortalWrt 网关镜像、监控告警、自动备份 |
+#### 技能
 
-配套仓库：[ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2)（fork），用来排查 ORB-SLAM3 在 H30 IMU 上的稳定性问题，每项修改都按“假设 → 修改 → 回放验证”单独提交。
-
-## 技能
-
-C / C++ · ESP-IDF / FreeRTOS · ROS 1 / ROS 2 · Nav2 · FAST-LIO · ORB-SLAM3 · Kalibr · OpenCV · 逆运动学 · Python · Linux 网络 · OpenWrt · Docker / Podman
+C / C++ · ESP-IDF / FreeRTOS · ROS 1 / ROS 2 · Nav2 · FAST-LIO · ORB-SLAM3 · Kalibr · OpenCV · 逆运动学 · Python · pytest / GitHub Actions · Linux 网络 · OpenWrt · Docker / Podman
