@@ -2,19 +2,19 @@
 
 2027 届本科，机械电子工程。方向是嵌入式、ROS 机器人和 SLAM。
 
-代码大多由 AI Agent 来写。我负责定义问题、找根因、定验收标准，并对结果负责。每个仓库都保留了这个过程：按日期排列的里程碑提交、验收记录，以及失败记录。CI 能跑的测试都接上了。
+代码大多由 AI Agent 来写。我负责定义问题、找根因、定验收标准，并对结果负责。四个机器人仓库保留了按日期排列的里程碑提交和失败记录；其中不依赖 ROS 和硬件的测试由 CI 运行，NanoSoul 由 CI 编译固件。仿真、纯逻辑自检和实物验证分开写，没验证过的就写没验证过。
 
 #### 学习路线
 
 | 时间 | 项目 | 学到 / 做到了什么 |
 |---|---|---|
-| 2026.02–05 | [cam-imu-sync](https://github.com/kanuba0814/cam-imu-sync) | 相机-IMU 时间同步。查出根因是两个驱动各自取 ROS 时间，于是统一到 steady clock。跨启动 timeshift 极差从 **972 ms 降到 2.48 ms** |
-| 2026.03–05 | [ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2) | ORB-SLAM3 回放频繁 reset。在封装层加门控迭代了 165 次都没用，后来回到源码，找到真正的约束：单目初始化要求视差 ≥ 1 px |
+| 2026.02–05 | [cam-imu-sync](https://github.com/kanuba0814/cam-imu-sync) | 相机-IMU 时间同步。Kalibr 估出的时间偏移每次重启都会跳变；把两路时间戳统一映射到同一个 steady clock，并改了 IMU 驱动之后，跨启动 timeshift 极差从 **972 ms 降到 2.48 ms**（可以用仓库里的 Kalibr 输出复算） |
+| 2026.03–05 | [ORB_SLAM3_ROS2](https://github.com/kanuba0814/ORB_SLAM3_ROS2) | ORB-SLAM3 回放频繁 reset。在封装层加门控绕了很久的弯路，最后认定是数据开头相机几乎没有运动，导致单目初始化反复失败。弯路和结论都保留了 |
 | 2026.04–07 | [NanoSoul](https://github.com/kanuba0814/NanoSoul) | ESP32-P4 端侧感知与决策（团队作品，固件由我提交）。人脸检测 **8 fps**、表情 **30 fps**，语音全链路 120 s 压测无 reset。运动部分只过了纯逻辑自检 |
-| 2026.07– | [agent-workflow](https://github.com/kanuba0814/agent-workflow) | 审计 Agent 交接：30 次实现里 27 次正常退出，但 19 份独立复查中有 18 份给出 blocker。据此改了执行合同，并加了回归检查 |
-| 2026.08 | [puzzle-arm](https://github.com/kanuba0814/puzzle-arm) | 电赛 E 题，三人队。OpenCV + 五轴 IK 拼图，实机偏差 **1.0–3.6 mm / ≤1.4°**；CI 跑 206 个测试 |
+| 2026.07– | [agent-workflow](https://github.com/kanuba0814/agent-workflow) | 审计 Agent 交接：30 次实现里 27 次正常退出，但 19 份独立复查中有 18 份含 blocker / reject / 高风险结论。据此改了执行合同，并加了回归检查 |
+| 2026.08 | [puzzle-arm](https://github.com/kanuba0814/puzzle-arm) | 电赛 E 题，三人队。OpenCV + 五轴 IK 拼图。实机四片拼装，按关节回读反推的末端偏差为 **1.0–3.6 mm**；CI 跑 206 个测试，另有一个已知的求解失败样例 |
 | 2026.08 | [raicom-2026-sim](https://github.com/kanuba0814/raicom-2026-sim) | 睿抗工业组，队伍获全国三等奖，15 个包由我完成。规则没确认的数值不写死，安全链路失效即停；230 个测试 |
-| 2026.08– | [soarm-car](https://github.com/kanuba0814/soarm-car) | 毕设：家庭服务机器人。FAST-LIO + ICP 定位、Nav2、房间搜索、语义记忆。**仿真**终点误差 0.14–0.17 m，实车尚未跑通；VLM 增益未证实 |
+| 2026.08– | [soarm-car](https://github.com/kanuba0814/soarm-car) | 毕设：家庭服务机器人。FAST-LIO + ICP 定位、Nav2、房间搜索、语义记忆。**仿真**中定位估计的终点误差 0.14–0.17 m，实车尚未跑通；VLM 增益未证实 |
 
 另有 [homelab-infra](https://github.com/kanuba0814/homelab-infra)：家里的软路由、监控和备份配置。动手迁移前先做一次只读盘点，把风险分级后再动。
 
